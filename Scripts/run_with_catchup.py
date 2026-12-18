@@ -7,7 +7,6 @@ and runs EMA50D, EMA250D, EMA500D, and sectoral_ema_analysis for each missed dat
 
 import os
 if os.getenv("SKIP_SECTORAL_EMA", "false").lower() != "true":
-    # existing call to sectoral_ema_analysis.py
 import sys
 import subprocess
 from datetime import datetime, date, timedelta
