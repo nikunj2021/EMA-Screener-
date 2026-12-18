@@ -2,11 +2,10 @@
 Auto-Catchup Runner for NSE EMA Breadth & Sectoral Analysis
 Checks existing Excel reports for the last recorded trading date, finds all
 completed NSE trading days (Mon-Fri) missing up to the latest available session,
-and runs EMA50D, EMA250D, EMA500D, and sectoral_ema_analysis for each missed date.
+and runs EMA50D, EMA250D, EMA500D, and (optionally) sectoral_ema_analysis for each missed date.
 """
 
 import os
-if os.getenv("SKIP_SECTORAL_EMA", "false").lower() != "true":
 import sys
 import subprocess
 from datetime import datetime, date, timedelta
@@ -15,6 +14,7 @@ import openpyxl
 import yfinance as yf
 
 IST = ZoneInfo("Asia/Kolkata")
+SKIP_SECTORAL_EMA = os.getenv("SKIP_SECTORAL_EMA", "false").lower() == "true"
 
 HISTORY_FILES = [
     "Report/EMAReport/nifty_50_ema_breadth_history.xlsx",
@@ -122,6 +122,8 @@ def main():
     print("=" * 65)
     print(f"  NSE Market Report Catch-Up Check  |  {now.strftime('%d-%b-%Y %H:%M:%S IST')}")
     print("=" * 65)
+    if SKIP_SECTORAL_EMA:
+        print("  ℹ SKIP_SECTORAL_EMA=true — sectoral_ema_analysis.py will be skipped.")
 
     # 1. Check last recorded date across all 3 EMA history files
     last_dates = [get_last_recorded_date(p) for p in HISTORY_FILES]
@@ -139,13 +141,14 @@ def main():
 
     if not trading_days:
         # Check if Sectoral report alone is behind the latest EMA history date
-        latest_ema_date = max(valid_dates) if valid_dates else None
-        sec_date = get_sectoral_recorded_date(SECTORAL_FILE)
-        if latest_ema_date and sec_date != latest_ema_date:
-            print(f"  Sectoral report ({sec_date}) is behind ({latest_ema_date}) — updating...")
-            run_script_for_date(SECTORAL_SCRIPT, latest_ema_date)
-        else:
-            print("\n✅ All reports are already up to date (or today is a weekend/NSE holiday). Nothing to run.")
+        if not SKIP_SECTORAL_EMA:
+            latest_ema_date = max(valid_dates) if valid_dates else None
+            sec_date = get_sectoral_recorded_date(SECTORAL_FILE)
+            if latest_ema_date and sec_date != latest_ema_date:
+                print(f"  Sectoral report ({sec_date}) is behind ({latest_ema_date}) — updating...")
+                run_script_for_date(SECTORAL_SCRIPT, latest_ema_date)
+                return
+        print("\n✅ All reports are already up to date (or today is a weekend/NSE holiday). Nothing to run.")
         return
 
     print(f"  Missing trading day(s) to process: {[d.strftime('%d-%b-%Y') for d in trading_days]}")
@@ -158,7 +161,7 @@ def main():
                 run_script_for_date(script, td)
 
         # Sectoral report is a snapshot file (no history log), so generate it for the latest missing day
-        if is_latest:
+        if is_latest and not SKIP_SECTORAL_EMA:
             run_script_for_date(SECTORAL_SCRIPT, td)
 
     print("\n✅ Catch-up and daily report generation complete!")
