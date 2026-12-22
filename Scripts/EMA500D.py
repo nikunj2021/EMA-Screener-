@@ -716,8 +716,8 @@ def main():
     saved_path = safe_save_xlsx(wb, OUTPUT_EXCEL)
     print(f"    Done → {saved_path}")
 
-    print("\n[5] Appending to history log...")
-    append_history_both(HISTORY_EXCEL, scan_time, actual_report_date, breadth, detail_df)
+    # print("\n[5] Appending to history log...")
+    # append_history_both(HISTORY_EXCEL, scan_time, actual_report_date, breadth, detail_df)
 
     print(f"\n{'='*65}")
     print("  Analysis complete!")
