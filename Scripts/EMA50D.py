@@ -676,16 +676,24 @@ def main():
         print(f"    Closing price dates (multiple due to holidays): {sorted(unique_dates)}")
         print(f"    Primary date used in report                  : {actual_report_date}")
 
-    if target_date is None:
-        expected_today = today_ist().strftime("%d-%b-%Y")
-        if actual_report_date != expected_today:
-            print(
-                f"\n  ERROR: Expected today's data ({expected_today}), "
-                f"but latest available market bar is {actual_report_date}.\n"
-                "  Either today is an NSE holiday/weekend or Yahoo Finance "
-                "has not published today's EOD data yet. Aborting to prevent stale report."
-            )
-            sys.exit(1)
+        expected_date = (target_date if target_date else today_ist()).strftime("%d-%b-%Y")
+    if actual_report_date != expected_date:
+        print(
+            f"\n  ERROR: Expected data for {expected_date}, "
+            f"but latest available market bar is {actual_report_date}.\n"
+            "  Yahoo Finance may not have published this day's EOD data yet. "
+            "Aborting to prevent stale report."
+        )
+        sys.exit(1)
+    else:
+        actual_report_date = detail_df["Price Date"].mode()[0]
+        print(f"    Closing price dates (multiple due to holidays): {sorted(unique_dates)}")
+        print(f"    Primary date used in report                  : {actual_report_date}")
+
+    # <--- PUT THE NEW BLOCK HERE --->
+
+    total  = len(detail_df)
+    cnt20  = detail_df["Above EMA20"].sum()
 
     total  = len(detail_df)
     cnt20  = detail_df["Above EMA20"].sum()
