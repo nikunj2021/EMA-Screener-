@@ -676,7 +676,7 @@ def main():
         print(f"    Closing price dates (multiple due to holidays): {sorted(unique_dates)}")
         print(f"    Primary date used in report                  : {actual_report_date}")
 
-        expected_date = (target_date if target_date else today_ist()).strftime("%d-%b-%Y")
+    expected_date = (target_date if target_date else today_ist()).strftime("%d-%b-%Y")
     if actual_report_date != expected_date:
         print(
             f"\n  ERROR: Expected data for {expected_date}, "
